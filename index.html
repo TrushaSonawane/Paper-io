@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-    <title>Paper Realm - Conquer the Canvas</title>
+    <title>Paper Realm IO - Host & Join Multiplayer</title>
     <style>
         * {
             margin: 0;
@@ -23,31 +23,142 @@
             padding: 20px;
         }
 
-        /* Main Game Container */
+        /* Main container */
+        .game-wrapper {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            max-width: 1100px;
+            width: 100%;
+        }
+
+        /* Lobby Screen */
+        .lobby-screen {
+            background: #1e2a2a;
+            border-radius: 48px;
+            padding: 30px;
+            text-align: center;
+            box-shadow: 0 25px 45px rgba(0, 0, 0, 0.4);
+            backdrop-filter: blur(4px);
+            border: 1px solid #4e7b6e;
+        }
+
+        .lobby-title {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #ffd966;
+            margin-bottom: 30px;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.5);
+        }
+
+        .lobby-buttons {
+            display: flex;
+            gap: 25px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-bottom: 30px;
+        }
+
+        .host-btn, .join-lobby-btn {
+            padding: 16px 40px;
+            font-size: 1.3rem;
+            font-weight: bold;
+            border: none;
+            border-radius: 60px;
+            cursor: pointer;
+            transition: 0.2s;
+            font-family: inherit;
+            box-shadow: 0 6px 12px black;
+        }
+
+        .host-btn {
+            background: #4caf50;
+            color: white;
+        }
+
+        .host-btn:hover {
+            background: #45a049;
+            transform: scale(1.02);
+        }
+
+        .join-lobby-btn {
+            background: #ff9800;
+            color: white;
+        }
+
+        .join-lobby-btn:hover {
+            background: #fb8c00;
+            transform: scale(1.02);
+        }
+
+        .join-code-input-area {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            align-items: center;
+            flex-wrap: wrap;
+            margin-top: 15px;
+        }
+
+        .join-code-input-area input {
+            background: #fef9e8;
+            border: none;
+            padding: 14px 24px;
+            border-radius: 60px;
+            font-size: 1.2rem;
+            font-family: monospace;
+            font-weight: bold;
+            text-align: center;
+            width: 200px;
+            outline: none;
+        }
+
+        .confirm-join-btn {
+            background: #2196f3;
+            color: white;
+            padding: 14px 28px;
+            border-radius: 60px;
+            font-weight: bold;
+            border: none;
+            cursor: pointer;
+        }
+
+        .lobby-status {
+            margin-top: 25px;
+            color: #ddd;
+            background: #00000066;
+            padding: 12px;
+            border-radius: 40px;
+            font-size: 0.9rem;
+        }
+
+        /* Game Container (hidden initially) */
         .game-container {
             background: #1e2a2a;
             border-radius: 48px;
             padding: 20px;
-            box-shadow: 0 25px 45px rgba(0, 0, 0, 0.4), inset 0 1px 2px rgba(255, 255, 255, 0.1);
+            box-shadow: 0 25px 45px rgba(0, 0, 0, 0.4);
+            display: none;
         }
 
         .canvas-wrapper {
             background: #2c3e2f;
             border-radius: 32px;
             padding: 8px;
-            box-shadow: inset 0 0 12px rgba(0,0,0,0.4), 0 8px 20px rgba(0,0,0,0.3);
+            box-shadow: inset 0 0 12px rgba(0,0,0,0.4);
         }
 
         canvas {
             display: block;
             margin: 0 auto;
             border-radius: 24px;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
             cursor: crosshair;
             background-color: white;
+            width: 100%;
+            height: auto;
+            aspect-ratio: 900/600;
         }
 
-        /* UI panels */
         .info-panel {
             display: flex;
             justify-content: space-between;
@@ -58,8 +169,6 @@
         }
 
         .session-card {
-            background: #00000066;
-            backdrop-filter: blur(8px);
             background: #1f3a3a;
             border-radius: 60px;
             padding: 8px 20px;
@@ -79,36 +188,13 @@
             font-weight: bold;
             letter-spacing: 2px;
             color: #f5e67b;
-            text-shadow: 0 0 4px #ffd966;
         }
 
-        .rank-area {
-            background: #00000055;
+        .leaderboard {
+            background: #0f2323b3;
             border-radius: 28px;
-            padding: 8px 20px;
-            backdrop-filter: blur(4px);
-            display: flex;
-            gap: 24px;
-            align-items: baseline;
-            flex-wrap: wrap;
-        }
-
-        .player-badge {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            background: #2e4a46;
-            padding: 6px 18px;
-            border-radius: 40px;
-            font-weight: bold;
-        }
-
-        .color-dot {
-            width: 22px;
-            height: 22px;
-            border-radius: 22px;
-            border: 2px solid white;
-            box-shadow: 0 1px 3px black;
+            padding: 8px 18px;
+            min-width: 200px;
         }
 
         button {
@@ -117,41 +203,14 @@
             font-weight: bold;
             padding: 8px 22px;
             border-radius: 60px;
-            font-size: 0.9rem;
             cursor: pointer;
-            transition: 0.2s;
             font-family: inherit;
-            box-shadow: 0 2px 6px black;
         }
 
-        button:hover {
-            background: #ff9f1a;
-            transform: scale(0.97);
-        }
-
-        .join-section {
-            background: #00000066;
-            border-radius: 48px;
-            padding: 12px 20px;
-            margin-top: 18px;
-            display: flex;
-            gap: 12px;
-            flex-wrap: wrap;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .join-section input {
-            background: #fef9e8;
-            border: none;
-            padding: 12px 20px;
-            border-radius: 60px;
-            font-size: 1rem;
-            font-family: monospace;
-            font-weight: bold;
-            text-align: center;
-            width: 150px;
-            outline: none;
+        .exit-lobby-btn {
+            background: #dc3545;
+            color: white;
+            margin-top: 15px;
         }
 
         .status-msg {
@@ -162,47 +221,51 @@
             font-size: 0.8rem;
         }
 
-        .leaderboard {
-            background: #0f2323b3;
-            border-radius: 28px;
-            padding: 8px 18px;
-            min-width: 180px;
-        }
-
-        .leaderboard span {
-            font-weight: bold;
-            color: #ffd966;
-        }
-
         @media (max-width: 780px) {
-            .info-panel { flex-direction: column; align-items: stretch; }
-            .rank-area { justify-content: space-between; }
-            canvas { width: 100%; height: auto; }
+            .lobby-title { font-size: 1.8rem; }
+            .host-btn, .join-lobby-btn { padding: 12px 24px; font-size: 1.1rem; }
         }
     </style>
 </head>
 <body>
-<div>
-    <div class="game-container">
+<div class="game-wrapper">
+    <!-- LOBBY SCREEN -->
+    <div id="lobbyScreen" class="lobby-screen">
+        <div class="lobby-title">📄 PAPER REALM IO</div>
+        <div class="lobby-buttons">
+            <button class="host-btn" id="hostGameBtn">✨ HOST NEW SESSION</button>
+            <button class="join-lobby-btn" id="showJoinBtn">🔗 JOIN SESSION</button>
+        </div>
+        <div id="joinPanel" style="display: none;">
+            <div class="join-code-input-area">
+                <input type="text" id="lobbyJoinCode" placeholder="Enter 6-digit code" maxlength="6">
+                <button class="confirm-join-btn" id="confirmJoinBtn">Join Game</button>
+            </div>
+        </div>
+        <div class="lobby-status" id="lobbyStatusMsg">
+            💡 Choose "Host" to create a game, or "Join" to enter a friend's session code.
+        </div>
+    </div>
+
+    <!-- GAME CONTAINER (hidden until game starts) -->
+    <div id="gameContainer" class="game-container">
         <div class="info-panel">
             <div class="session-card">
                 🎮 SESSION CODE
-                <div class="code-box" id="sessionCodeDisplay">----</div>
+                <div class="code-box" id="sessionCodeDisplay">------</div>
                 <button id="copyCodeBtn">📋 Copy</button>
             </div>
-            <div class="rank-area" id="rankArea">
-                <div>🏆 RANKINGS</div>
-                <div id="leaderboardList" class="leaderboard">— waiting —</div>
+            <div class="leaderboard" id="leaderboardList">
+                <span>🏆 RANKINGS</span><br>
+                Waiting for players...
             </div>
         </div>
         <div class="canvas-wrapper">
-            <canvas id="gameCanvas" width="900" height="600" style="width:100%; height:auto; max-width:900px; aspect-ratio:900/600"></canvas>
+            <canvas id="gameCanvas" width="900" height="600"></canvas>
         </div>
-        <div class="join-section">
-            <input type="text" id="joinCodeInput" placeholder="Enter 6-digit code" maxlength="6">
-            <button id="joinSessionBtn">🔗 JOIN SESSION</button>
-            <button id="newGameBtn">✨ NEW GAME (Host)</button>
-            <div id="statusMsg" class="status-msg">⚡ Host or join using code</div>
+        <div style="display: flex; justify-content: space-between; margin-top: 15px; gap: 12px; flex-wrap: wrap;">
+            <div class="status-msg" id="gameStatusMsg">🎮 Click & drag on canvas to steer your paper</div>
+            <button id="exitToLobbyBtn" style="background:#6c757d;">🚪 Exit to Lobby</button>
         </div>
     </div>
 </div>
@@ -213,504 +276,499 @@
         const canvas = document.getElementById('gameCanvas');
         const ctx = canvas.getContext('2d');
         
-        // World grid resolution: each tile is 6x6 pixels (performance & territory)
         const TILE_SIZE = 6;
         const COLS = Math.floor(canvas.width / TILE_SIZE);   // 150
         const ROWS = Math.floor(canvas.height / TILE_SIZE);  // 100
         
-        // Territory grid: each cell stores ownerId (string) or null for unclaimed, and color for rendering
+        // Territory grid
         let territory = Array(ROWS).fill().map(() => Array(COLS).fill(null));
-        let territoryColor = Array(ROWS).fill().map(() => Array(COLS).fill('#FFFFFF')); // visual fallback
-        
-        // Game state
-        let players = new Map();     // key: playerId, value: { id, name, color, area, trailPoints, pos, direction, isAlive, lastMoveFrame }
+        let players = new Map();      // id -> player object
+        let playerTrails = new Map(); // id -> array of {x,y}
         let localPlayerId = null;
         let sessionCode = null;
-        let gameLoopId = null;
-        let animationFrame = null;
+        let isHost = false;
         
-        // Movement & input
-        let targetDirection = { x: 0, y: 0 };   // normalized direction (dx,dy)
-        let lastMoveTimestamp = 0;
-        const MOVE_INTERVAL_MS = 75;   // smooth but responsive
+        // Movement
+        let queuedDirection = { x: 1, y: 0 };
+        let lastMoveTime = 0;
+        const MOVE_DELAY = 85;
         
-        // Trail system: each player has an array of recent positions (head trail)
-        // when trail connects to existing owned territory -> expands area.
-        let trails = new Map(); // playerId -> array of {x,y}
+        // Sync interval
+        let syncInterval = null;
         
-        // Helper: random color (bright, not white, not too dark)
-        function randomPlayerColor() {
+        // UI elements
+        const lobbyScreen = document.getElementById('lobbyScreen');
+        const gameContainer = document.getElementById('gameContainer');
+        const sessionCodeDisplay = document.getElementById('sessionCodeDisplay');
+        const leaderboardList = document.getElementById('leaderboardList');
+        const gameStatusMsg = document.getElementById('gameStatusMsg');
+        const lobbyStatusMsg = document.getElementById('lobbyStatusMsg');
+        
+        // Helper functions
+        function randomColor() {
             const hue = Math.floor(Math.random() * 360);
-            // saturation 70-95%, lightness 55-75% => vibrant not white
-            return `hsl(${hue}, 85%, 62%)`;
+            return `hsl(${hue}, 80%, 58%)`;
         }
         
-        // Generate unique session code (6 digits)
         function generateSessionCode() {
             return Math.floor(100000 + Math.random() * 900000).toString();
         }
         
-        // Initialize fresh territory (all white paper)
         function resetTerritory() {
-            for(let i=0; i<ROWS; i++) {
-                for(let j=0; j<COLS; j++) {
+            for(let i = 0; i < ROWS; i++) {
+                for(let j = 0; j < COLS; j++) {
                     territory[i][j] = null;
-                    territoryColor[i][j] = '#FFFFFF';
                 }
             }
         }
         
-        // Add player to world (spawn at safe area)
-        function addPlayer(playerId, playerName, playerColor, isLocal = false) {
-            // find spawn: empty cell not owned, near center-ish
-            let spawnX = Math.floor(COLS/2) + (Math.floor(Math.random() * 20) - 10);
-            let spawnY = Math.floor(ROWS/2) + (Math.floor(Math.random() * 20) - 10);
-            spawnX = Math.min(COLS-2, Math.max(2, spawnX));
-            spawnY = Math.min(ROWS-2, Math.max(2, spawnY));
-            // ensure territory cell is not owned (or null) -> spawn even if owned? we'll override but for fairness set free cell
-            let attempts = 0;
-            while(territory[spawnY][spawnX] !== null && attempts < 50) {
-                spawnX = Math.floor(Math.random() * (COLS-4)) + 2;
-                spawnY = Math.floor(Math.random() * (ROWS-4)) + 2;
-                attempts++;
-            }
-            // mark initial cell as owned by this player
-            if(territory[spawnY][spawnX] === null) {
-                territory[spawnY][spawnX] = playerId;
-                territoryColor[spawnY][spawnX] = playerColor;
-            }
-            
-            const newPlayer = {
-                id: playerId,
-                name: playerName,
-                color: playerColor,
-                area: 1,   // tile count
-                pos: { x: spawnX, y: spawnY },
-                direction: { x: 1, y: 0 },
-                isAlive: true,
-                trailPoints: [],   // array of {x,y} positions since last territory lock
-                lastMoveFrame: 0
-            };
-            players.set(playerId, newPlayer);
-            trails.set(playerId, []);
-            // recalc area after claiming initial cell
-            updatePlayerArea(playerId);
-            if(isLocal) {
-                localPlayerId = playerId;
-                targetDirection = { x: 1, y: 0 };
-            }
-            return newPlayer;
-        }
-        
-        // Recalculate player owned tile count
-        function updatePlayerArea(playerId) {
+        function calculateArea(playerId) {
             let count = 0;
-            for(let i=0; i<ROWS; i++) {
-                for(let j=0; j<COLS; j++) {
+            for(let i = 0; i < ROWS; i++) {
+                for(let j = 0; j < COLS; j++) {
                     if(territory[i][j] === playerId) count++;
                 }
             }
-            const player = players.get(playerId);
-            if(player) player.area = count;
+            return count;
         }
         
-        // Claim territory segment when trail closes loop or touches owned region
-        function convertTrailToTerritory(player) {
-            const trailArr = trails.get(player.id) || [];
-            if(trailArr.length < 2) return false;
+        // Spawn new player at safe location
+        function spawnPlayer(playerId, playerName, playerColor) {
+            let spawnX = Math.floor(COLS / 2);
+            let spawnY = Math.floor(ROWS / 2);
+            let found = false;
+            for(let radius = 0; radius < 20 && !found; radius++) {
+                for(let dy = -radius; dy <= radius && !found; dy++) {
+                    for(let dx = -radius; dx <= radius && !found; dx++) {
+                        const x = spawnX + dx;
+                        const y = spawnY + dy;
+                        if(x >= 0 && x < COLS && y >= 0 && y < ROWS && territory[y][x] === null) {
+                            spawnX = x;
+                            spawnY = y;
+                            found = true;
+                        }
+                    }
+                }
+            }
+            territory[spawnY][spawnX] = playerId;
             
-            let anyClaimed = false;
-            // For each trail cell, if adjacent to player's existing territory OR another trail cell forms enclosure (simplified: we mark all trail cells as owned if they connect to existing owned tile)
-            // Logic: check each trail point, if any neighbor is owned by same player -> claim whole trail.
-            let connectedToExisting = false;
-            for(let point of trailArr) {
+            const player = {
+                id: playerId,
+                name: playerName,
+                color: playerColor,
+                x: spawnX,
+                y: spawnY,
+                direction: { x: 1, y: 0 },
+                isAlive: true,
+                area: 1
+            };
+            players.set(playerId, player);
+            playerTrails.set(playerId, []);
+            player.area = calculateArea(playerId);
+            return player;
+        }
+        
+        // Convert trail to territory
+        function convertTrailToTerritory(player) {
+            const trail = playerTrails.get(player.id);
+            if(!trail || trail.length === 0) return false;
+            
+            let connectedToOwned = false;
+            for(let point of trail) {
                 const neighbors = [[0,1],[0,-1],[1,0],[-1,0]];
-                for(let [dx,dy] of neighbors) {
+                for(let [dx, dy] of neighbors) {
                     const nx = point.x + dx;
                     const ny = point.y + dy;
-                    if(nx>=0 && nx<COLS && ny>=0 && ny<ROWS && territory[ny][nx] === player.id) {
-                        connectedToExisting = true;
+                    if(nx >= 0 && nx < COLS && ny >= 0 && ny < ROWS && territory[ny][nx] === player.id) {
+                        connectedToOwned = true;
                         break;
                     }
                 }
-                if(connectedToExisting) break;
+                if(connectedToOwned) break;
             }
             
-            if(connectedToExisting || trailArr.length > 8) { // also safe claim after length
-                for(let point of trailArr) {
+            if(connectedToOwned || trail.length > 35) {
+                let claimed = 0;
+                for(let point of trail) {
                     if(territory[point.y][point.x] !== player.id) {
                         territory[point.y][point.x] = player.id;
-                        territoryColor[point.y][point.x] = player.color;
-                        anyClaimed = true;
+                        claimed++;
                     }
                 }
-                if(anyClaimed) updatePlayerArea(player.id);
-                trails.set(player.id, []); // clear trail
+                if(claimed > 0) player.area = calculateArea(player.id);
+                playerTrails.set(player.id, []);
                 return true;
             }
             return false;
         }
         
-        // Move player in current direction (grid-based)
         function movePlayer(player) {
             if(!player.isAlive) return false;
-            let newX = player.pos.x + player.direction.x;
-            let newY = player.pos.y + player.direction.y;
-            // Boundary check (canvas edges)
+            const newX = player.x + player.direction.x;
+            const newY = player.y + player.direction.y;
+            
             if(newX < 0 || newX >= COLS || newY < 0 || newY >= ROWS) {
-                // die: hit wall
                 player.isAlive = false;
                 return false;
             }
             
             const targetOwner = territory[newY][newX];
-            const currentTrail = trails.get(player.id) || [];
+            const trail = playerTrails.get(player.id) || [];
+            const trailCollision = trail.some(p => p.x === newX && p.y === newY);
             
-            // check if stepping onto enemy territory or own?
             if(targetOwner !== null && targetOwner !== player.id) {
-                // enemy territory -> death
+                player.isAlive = false;
+                return false;
+            }
+            if(trailCollision && targetOwner !== player.id) {
                 player.isAlive = false;
                 return false;
             }
             
-            // Check trail self-collision (avoid crossing own trail)
-            const trailHit = currentTrail.some(p => p.x === newX && p.y === newY);
-            if(trailHit && targetOwner !== player.id) {
-                player.isAlive = false;
-                return false;
-            }
+            const currentTrail = playerTrails.get(player.id) || [];
+            currentTrail.push({ x: player.x, y: player.y });
+            playerTrails.set(player.id, currentTrail);
             
-            // Move is valid
-            // Add current position to trail before moving
-            const trailList = trails.get(player.id) || [];
-            trailList.push({ x: player.pos.x, y: player.pos.y });
-            trails.set(player.id, trailList);
+            player.x = newX;
+            player.y = newY;
             
-            // Update position
-            player.pos = { x: newX, y: newY };
-            
-            // After moving, check if new cell is already owned by player -> convert trail to territory
             if(territory[newY][newX] === player.id) {
                 convertTrailToTerritory(player);
             }
-            // also limit trail length to prevent infinite
-            let trailRef = trails.get(player.id);
-            if(trailRef && trailRef.length > 250) {
+            
+            if(playerTrails.get(player.id).length > 220) {
                 convertTrailToTerritory(player);
             }
             return true;
         }
         
-        // Update all players movement (deterministic tick)
-        function gameTick() {
-            if(!localPlayerId && players.size === 0) return;
-            // update direction for local player based on targetDirection
+        function updateGame(currentTime) {
+            if(currentTime - lastMoveTime < MOVE_DELAY) return;
+            lastMoveTime = currentTime;
+            
             if(localPlayerId && players.has(localPlayerId)) {
                 const local = players.get(localPlayerId);
                 if(local.isAlive) {
-                    local.direction = { x: targetDirection.x, y: targetDirection.y };
-                }
-            }
-            // move all players (host & remote)
-            const playerList = Array.from(players.values());
-            for(let p of playerList) {
-                if(p.isAlive) {
-                    movePlayer(p);
-                    // if player died after move, optionally respawn? no respawn (game over for that player)
-                    if(!p.isAlive) {
-                        // dead: remove from visible? keep but not movable, but area stays owned
+                    if(!(local.direction.x === -queuedDirection.x && local.direction.y === -queuedDirection.y)) {
+                        local.direction = { x: queuedDirection.x, y: queuedDirection.y };
                     }
                 }
             }
-            // after movement, periodically recompute area for ranking
-            for(let p of players.values()) {
-                if(p.isAlive) updatePlayerArea(p.id);
+            
+            for(let player of players.values()) {
+                if(player.isAlive) movePlayer(player);
             }
-            renderCanvas();
+            for(let player of players.values()) {
+                if(player.isAlive) player.area = calculateArea(player.id);
+            }
+            
+            renderGame();
             updateLeaderboardUI();
+            broadcastGameState();
         }
         
-        // Render canvas (paper + players + trails)
-        function renderCanvas() {
-            // draw territory tiles
-            for(let row=0; row<ROWS; row++) {
-                for(let col=0; col<COLS; col++) {
+        function renderGame() {
+            for(let row = 0; row < ROWS; row++) {
+                for(let col = 0; col < COLS; col++) {
                     const ownerId = territory[row][col];
-                    let fillColor = '#FFFFFF';
+                    let color = '#FFFFFF';
                     if(ownerId !== null && players.has(ownerId)) {
-                        fillColor = players.get(ownerId).color;
-                    } else if(ownerId === null){
-                        fillColor = '#FFFFFF';
-                    } else {
-                        fillColor = '#DDDDDD';
+                        color = players.get(ownerId).color;
                     }
-                    ctx.fillStyle = fillColor;
-                    ctx.fillRect(col*TILE_SIZE, row*TILE_SIZE, TILE_SIZE-0.5, TILE_SIZE-0.5);
+                    ctx.fillStyle = color;
+                    ctx.fillRect(col * TILE_SIZE, row * TILE_SIZE, TILE_SIZE - 0.5, TILE_SIZE - 0.5);
                 }
             }
-            // draw trails for each player (translucent)
-            for(let [pid, trailArr] of trails.entries()) {
+            
+            // Draw trails
+            for(let [pid, trail] of playerTrails.entries()) {
                 const player = players.get(pid);
                 if(!player || !player.isAlive) continue;
-                ctx.fillStyle = player.color + 'aa';
-                for(let point of trailArr) {
-                    ctx.fillRect(point.x*TILE_SIZE, point.y*TILE_SIZE, TILE_SIZE-0.5, TILE_SIZE-0.5);
+                ctx.fillStyle = player.color + 'CC';
+                for(let point of trail) {
+                    ctx.fillRect(point.x * TILE_SIZE, point.y * TILE_SIZE, TILE_SIZE - 0.5, TILE_SIZE - 0.5);
                 }
             }
-            // draw players (heads)
+            
+            // Draw heads
             for(let player of players.values()) {
                 if(!player.isAlive) continue;
-                ctx.shadowBlur = 0;
-                ctx.fillStyle = player.color;
+                const cx = player.x * TILE_SIZE + TILE_SIZE/2;
+                const cy = player.y * TILE_SIZE + TILE_SIZE/2;
                 ctx.beginPath();
-                const x = player.pos.x * TILE_SIZE;
-                const y = player.pos.y * TILE_SIZE;
-                ctx.arc(x + TILE_SIZE/2, y + TILE_SIZE/2, TILE_SIZE/2.2, 0, Math.PI*2);
+                ctx.arc(cx, cy, TILE_SIZE/2 - 1, 0, Math.PI*2);
+                ctx.fillStyle = player.color;
                 ctx.fill();
+                ctx.strokeStyle = 'white';
+                ctx.lineWidth = 1.5;
+                ctx.stroke();
                 ctx.fillStyle = 'white';
-                ctx.font = `bold ${Math.floor(TILE_SIZE*1.2)}px monospace`;
-                ctx.shadowBlur = 2;
-                ctx.fillText(player.name.charAt(0), x+2, y+TILE_SIZE-2);
+                ctx.font = `bold ${Math.floor(TILE_SIZE * 1.2)}px "Segoe UI"`;
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(player.name.charAt(0).toUpperCase(), cx, cy);
             }
-            ctx.shadowBlur = 0;
-        }
-        
-        // Leaderboard by area (rank)
-        function getRanking() {
-            let ranking = Array.from(players.values()).filter(p => p.isAlive).sort((a,b)=> b.area - a.area);
-            return ranking;
         }
         
         function updateLeaderboardUI() {
-            const ranking = getRanking();
-            const leaderDiv = document.getElementById('leaderboardList');
-            if(ranking.length === 0) {
-                leaderDiv.innerHTML = '<span>✨ No active players</span>';
+            const alive = Array.from(players.values()).filter(p => p.isAlive).sort((a,b) => b.area - a.area);
+            if(alive.length === 0) {
+                leaderboardList.innerHTML = '<span>💀 No active players</span>';
                 return;
             }
-            let html = '';
-            for(let i=0; i<Math.min(ranking.length,5); i++) {
-                const p = ranking[i];
-                html += `<div style="display:flex; justify-content:space-between; gap:12px;"><span>${i+1}. ${p.name}</span><span style="font-weight:bold;">${p.area} tiles</span></div>`;
+            let html = '<div style="font-size:0.85rem"><strong>🏆 RANKINGS</strong><br>';
+            for(let i=0; i<Math.min(alive.length,5); i++) {
+                const p = alive[i];
+                const isLocal = (p.id === localPlayerId);
+                html += `<div style="display:flex; justify-content:space-between; margin:4px 0; ${isLocal ? 'background:#ffb34755; border-radius:20px; padding:2px 6px;' : ''}">
+                            <span>${i+1}. ${p.name} ${isLocal ? '(You)' : ''}</span>
+                            <span>🏆 ${p.area}</span>
+                         </div>`;
             }
-            leaderDiv.innerHTML = html;
-            // also show personal rank if local exists
-            const rankArea = document.getElementById('rankArea');
-            if(localPlayerId && players.has(localPlayerId)) {
-                const local = players.get(localPlayerId);
-                const pos = ranking.findIndex(r=>r.id === local.id)+1;
-                const rankMsg = document.createElement('div');
-                // not spamming, just replace existing small
-                let existing = document.getElementById('personalRankMsg');
-                if(!existing) {
-                    const span = document.createElement('div');
-                    span.id = 'personalRankMsg';
-                    span.style.fontSize = '0.75rem';
-                    span.style.marginTop = '6px';
-                    rankArea.appendChild(span);
-                    existing = span;
-                }
-                if(local.isAlive) {
-                    existing.innerHTML = `👤 YOU: #${pos}  |  area ${local.area}`;
-                } else {
-                    existing.innerHTML = `💀 YOU: eliminated`;
-                }
-            }
+            html += '</div>';
+            leaderboardList.innerHTML = html;
         }
         
-        // ----- NETWORK / SYNC (fake realtime via localStorage + storage event) -----
-        // For simplicity: uses localStorage to share game state across tabs/windows.
-        // This enables "join via code" without backend: all clients share same storage namespace.
-        // We'll store full game state snapshot periodically.
-        let syncInterval = null;
-        let isHost = false;
-        
-        function broadcastState() {
+        // ---------- MULTIPLAYER SYNC (localStorage with session isolation) ----------
+        function broadcastGameState() {
             if(!sessionCode) return;
             const state = {
                 sessionCode,
+                territory: territory.map(row => [...row]),
                 players: Array.from(players.entries()).map(([id, p]) => ({
-                    id, name: p.name, color: p.color, area: p.area, pos: p.pos,
-                    direction: p.direction, isAlive: p.isAlive, trailPoints: trails.get(id) || []
+                    id, name: p.name, color: p.color, x: p.x, y: p.y,
+                    direction: p.direction, isAlive: p.isAlive, area: p.area
                 })),
-                territoryGrid: territory.map(row => row.map(cell => cell)), // owner ids
-                territoryColorGrid: territoryColor,
+                trails: Array.from(playerTrails.entries()).map(([id, trail]) => [id, trail]),
                 timestamp: Date.now()
             };
-            localStorage.setItem(`paperio_session_${sessionCode}`, JSON.stringify(state));
+            localStorage.setItem(`paperio_${sessionCode}`, JSON.stringify(state));
         }
         
-        function loadStateFromStorage() {
-            if(!sessionCode) return false;
-            const raw = localStorage.getItem(`paperio_session_${sessionCode}`);
-            if(!raw) return false;
+        function syncGameState() {
+            if(!sessionCode || isHost) return;
+            const stored = localStorage.getItem(`paperio_${sessionCode}`);
+            if(!stored) return;
             try {
-                const data = JSON.parse(raw);
-                // restore players
-                const newPlayers = new Map();
-                const newTrails = new Map();
-                for(let pData of data.players) {
-                    const playerObj = {
-                        id: pData.id, name: pData.name, color: pData.color, area: pData.area,
-                        pos: pData.pos, direction: pData.direction, isAlive: pData.isAlive,
-                        lastMoveFrame: 0
-                    };
-                    newPlayers.set(pData.id, playerObj);
-                    newTrails.set(pData.id, pData.trailPoints || []);
+                const state = JSON.parse(stored);
+                if(state.timestamp > (window._lastSync || 0)) {
+                    window._lastSync = state.timestamp;
+                    territory = state.territory.map(row => [...row]);
+                    const newPlayers = new Map();
+                    for(let pData of state.players) {
+                        newPlayers.set(pData.id, {
+                            id: pData.id, name: pData.name, color: pData.color,
+                            x: pData.x, y: pData.y, direction: pData.direction,
+                            isAlive: pData.isAlive, area: pData.area
+                        });
+                    }
+                    players = newPlayers;
+                    const newTrails = new Map();
+                    for(let [id, trail] of state.trails) newTrails.set(id, trail);
+                    playerTrails = newTrails;
+                    if(localPlayerId && !players.has(localPlayerId)) {
+                        // local player dead or missing? re-add? just in case keep
+                    }
+                    renderGame();
+                    updateLeaderboardUI();
                 }
-                players = newPlayers;
-                trails = newTrails;
-                territory = data.territoryGrid;
-                territoryColor = data.territoryColorGrid;
-                if(localPlayerId && !players.has(localPlayerId)) localPlayerId = null;
-                renderCanvas();
-                updateLeaderboardUI();
-                return true;
-            } catch(e) { return false; }
+            } catch(e) {}
         }
         
-        function startSyncListener() {
+        function startSyncMechanism() {
+            if(syncInterval) clearInterval(syncInterval);
             window.addEventListener('storage', (e) => {
-                if(e.key === `paperio_session_${sessionCode}` && e.newValue) {
-                    if(!isHost) {  // non-host clients sync
-                        loadStateFromStorage();
-                    } else {
-                        // host: avoid feedback loop but we can check timestamp later optional
-                    }
+                if(e.key === `paperio_${sessionCode}` && e.newValue && !isHost) {
+                    syncGameState();
                 }
             });
             if(isHost) {
-                if(syncInterval) clearInterval(syncInterval);
-                syncInterval = setInterval(() => {
-                    if(sessionCode) broadcastState();
-                }, 150);
+                syncInterval = setInterval(() => { if(sessionCode) broadcastGameState(); }, 130);
+            } else {
+                syncInterval = setInterval(() => { if(sessionCode) syncGameState(); }, 180);
             }
         }
         
-        // Create new game session (host)
-        function hostNewGame(playerName) {
+        function stopSync() {
+            if(syncInterval) { clearInterval(syncInterval); syncInterval = null; }
+        }
+        
+        // ---------- GAME INIT / HOST / JOIN ----------
+        function startNewGameAsHost(playerName) {
             resetTerritory();
             players.clear();
-            trails.clear();
+            playerTrails.clear();
             const newCode = generateSessionCode();
             sessionCode = newCode;
             isHost = true;
-            document.getElementById('sessionCodeDisplay').innerText = sessionCode;
-            const playerColor = randomPlayerColor();
-            const newId = 'p_' + Date.now() + '_' + Math.floor(Math.random()*10000);
-            addPlayer(newId, playerName, playerColor, true);
-            localPlayerId = newId;
-            targetDirection = { x: 1, y: 0 };
-            broadcastState();
-            startSyncListener();
-            document.getElementById('statusMsg').innerHTML = `🎉 HOST MODE active. Share code: ${sessionCode}`;
-            renderCanvas();
+            sessionCodeDisplay.innerText = sessionCode;
+            
+            const playerColor = randomColor();
+            const playerId = 'p_' + Date.now() + '_' + Math.random().toString(36).substr(2, 6);
+            spawnPlayer(playerId, playerName, playerColor);
+            localPlayerId = playerId;
+            queuedDirection = { x: 1, y: 0 };
+            const localP = players.get(localPlayerId);
+            if(localP) localP.direction = { x: 1, y: 0 };
+            
+            startSyncMechanism();
+            broadcastGameState();
+            gameStatusMsg.innerHTML = '🎮 HOST: Click & drag on canvas to steer | Share code: ' + sessionCode;
+            renderGame();
+            updateLeaderboardUI();
         }
         
-        // Join existing session
-        function joinSession(code, playerName) {
-            const stored = localStorage.getItem(`paperio_session_${code}`);
+        function joinExistingSession(code, playerName) {
+            const stored = localStorage.getItem(`paperio_${code}`);
             if(!stored) {
-                document.getElementById('statusMsg').innerHTML = '❌ Session not found. Host must create first.';
+                lobbyStatusMsg.innerHTML = '❌ Session not found! Ask host to create the game first.';
                 return false;
             }
             sessionCode = code;
             isHost = false;
-            loadStateFromStorage(); // loads map & players
-            // Add new player to existing session
-            const newColor = randomPlayerColor();
-            const newId = 'p_' + Date.now() + '_' + Math.floor(Math.random()*10000);
-            addPlayer(newId, playerName, newColor, true);
-            localPlayerId = newId;
-            targetDirection = { x: 1, y: 0 };
-            broadcastState(); // let host update
-            startSyncListener();
-            document.getElementById('sessionCodeDisplay').innerText = sessionCode;
-            document.getElementById('statusMsg').innerHTML = `✅ Joined session ${code} as ${playerName}`;
-            renderCanvas();
+            // load existing world
+            syncGameState(); // loads from storage
+            // add new player to existing game
+            const playerColor = randomColor();
+            const playerId = 'p_' + Date.now() + '_' + Math.random().toString(36).substr(2, 6);
+            spawnPlayer(playerId, playerName, playerColor);
+            localPlayerId = playerId;
+            queuedDirection = { x: 1, y: 0 };
+            const localP = players.get(localPlayerId);
+            if(localP) localP.direction = { x: 1, y: 0 };
+            sessionCodeDisplay.innerText = sessionCode;
+            
+            startSyncMechanism();
+            broadcastGameState(); // notify host about new player
+            gameStatusMsg.innerHTML = `✅ Joined session ${code} as ${playerName}. Click & drag to move!`;
+            renderGame();
+            updateLeaderboardUI();
             return true;
         }
         
-        // ----- UI Handlers -----
-        function askPlayerNameAndStart(isHosting, joinCode=null) {
-            let name = prompt("Enter your display name:", "Warrior"+Math.floor(Math.random()*100));
-            if(!name) name = "Player";
-            if(isHosting) {
-                hostNewGame(name);
-            } else if(joinCode) {
-                joinSession(joinCode, name);
-            }
+        // Switch UI from lobby to game
+        function showGameScreen() {
+            lobbyScreen.style.display = 'none';
+            gameContainer.style.display = 'block';
         }
         
-        // mouse / touch controls: click + drag direction
-        let mouseDown = false;
-        let lastMousePos = { x: 0, y: 0 };
-        function handleDirectionFromClick(clientX, clientY) {
+        function exitToLobby() {
+            // Clean up game state
+            stopSync();
+            players.clear();
+            playerTrails.clear();
+            resetTerritory();
+            localPlayerId = null;
+            sessionCode = null;
+            isHost = false;
+            // Clear localStorage listener remains but we stop intervals
+            lobbyScreen.style.display = 'flex';
+            gameContainer.style.display = 'none';
+            lobbyStatusMsg.innerHTML = '💡 Back to lobby. You can host or join a new session.';
+            document.getElementById('joinPanel').style.display = 'none';
+        }
+        
+        // ---------- CONTROLS (click & drag) ----------
+        let isPointerDown = false;
+        function updateDirectionFromPointer(clientX, clientY) {
             const rect = canvas.getBoundingClientRect();
             const scaleX = canvas.width / rect.width;
             const scaleY = canvas.height / rect.height;
-            const canvasX = (clientX - rect.left) * scaleX;
-            const canvasY = (clientY - rect.top) * scaleY;
+            let canvasX = (clientX - rect.left) * scaleX;
+            let canvasY = (clientY - rect.top) * scaleY;
+            canvasX = Math.min(canvas.width, Math.max(0, canvasX));
+            canvasY = Math.min(canvas.height, Math.max(0, canvasY));
             const centerX = canvas.width/2;
             const centerY = canvas.height/2;
-            let dx = canvasX - centerX;
-            let dy = canvasY - centerY;
-            if(Math.abs(dx) < 10 && Math.abs(dy) < 10) return;
+            const dx = canvasX - centerX;
+            const dy = canvasY - centerY;
+            if(Math.abs(dx) < 12 && Math.abs(dy) < 12) return;
             if(Math.abs(dx) > Math.abs(dy)) {
-                targetDirection = { x: dx > 0 ? 1 : -1, y: 0 };
+                queuedDirection = { x: dx > 0 ? 1 : -1, y: 0 };
             } else {
-                targetDirection = { x: 0, y: dy > 0 ? 1 : -1 };
+                queuedDirection = { x: 0, y: dy > 0 ? 1 : -1 };
             }
         }
         
         canvas.addEventListener('mousedown', (e) => {
             e.preventDefault();
-            handleDirectionFromClick(e.clientX, e.clientY);
-            mouseDown = true;
+            isPointerDown = true;
+            updateDirectionFromPointer(e.clientX, e.clientY);
         });
-        canvas.addEventListener('mousemove', (e) => {
-            if(mouseDown) handleDirectionFromClick(e.clientX, e.clientY);
+        window.addEventListener('mousemove', (e) => {
+            if(isPointerDown) { e.preventDefault(); updateDirectionFromPointer(e.clientX, e.clientY); }
         });
-        canvas.addEventListener('mouseup', () => { mouseDown = false; });
+        window.addEventListener('mouseup', () => { isPointerDown = false; });
         canvas.addEventListener('touchstart', (e) => {
             e.preventDefault();
+            isPointerDown = true;
             const touch = e.touches[0];
-            handleDirectionFromClick(touch.clientX, touch.clientY);
+            updateDirectionFromPointer(touch.clientX, touch.clientY);
         });
         canvas.addEventListener('touchmove', (e) => {
             e.preventDefault();
-            const touch = e.touches[0];
-            handleDirectionFromClick(touch.clientX, touch.clientY);
+            if(isPointerDown) {
+                const touch = e.touches[0];
+                updateDirectionFromPointer(touch.clientX, touch.clientY);
+            }
+        });
+        canvas.addEventListener('touchend', () => { isPointerDown = false; });
+        
+        // Game loop
+        let lastFrame = 0;
+        function gameLoop(ts) {
+            updateGame(ts);
+            requestAnimationFrame(gameLoop);
+        }
+        requestAnimationFrame(gameLoop);
+        
+        // ---------- UI BUTTONS ----------
+        document.getElementById('hostGameBtn').addEventListener('click', () => {
+            const name = prompt("Enter your name:", "PaperMaster");
+            if(name && name.trim()) {
+                startNewGameAsHost(name.trim());
+                showGameScreen();
+            } else {
+                lobbyStatusMsg.innerHTML = '⚠️ Please enter a valid name.';
+            }
         });
         
-        // Game loop interval
-        setInterval(() => {
-            gameTick();
-        }, MOVE_INTERVAL_MS);
+        document.getElementById('showJoinBtn').addEventListener('click', () => {
+            const panel = document.getElementById('joinPanel');
+            panel.style.display = panel.style.display === 'none' ? 'block' : 'none';
+        });
         
-        // Buttons
-        document.getElementById('newGameBtn').addEventListener('click', () => askPlayerNameAndStart(true));
-        document.getElementById('joinSessionBtn').addEventListener('click', () => {
-            const code = document.getElementById('joinCodeInput').value.trim();
+        document.getElementById('confirmJoinBtn').addEventListener('click', () => {
+            const code = document.getElementById('lobbyJoinCode').value.trim();
             if(!code || code.length !== 6) {
-                document.getElementById('statusMsg').innerHTML = '⚠️ Enter 6-digit code';
+                lobbyStatusMsg.innerHTML = '⚠️ Enter a valid 6-digit session code';
                 return;
             }
-            askPlayerNameAndStart(false, code);
+            const name = prompt("Enter your name:", "Explorer");
+            if(name && name.trim()) {
+                const success = joinExistingSession(code, name.trim());
+                if(success) {
+                    showGameScreen();
+                }
+            } else {
+                lobbyStatusMsg.innerHTML = '⚠️ Name is required to join.';
+            }
         });
+        
         document.getElementById('copyCodeBtn').addEventListener('click', () => {
             if(sessionCode) {
                 navigator.clipboard.writeText(sessionCode);
-                document.getElementById('statusMsg').innerHTML = '📋 Code copied!';
-            } else {
-                document.getElementById('statusMsg').innerHTML = 'Start a game first';
+                gameStatusMsg.innerHTML = '📋 Session code copied! Share with friends.';
             }
         });
         
-        renderCanvas();
-        // initial empty
+        document.getElementById('exitToLobbyBtn').addEventListener('click', () => {
+            exitToLobby();
+        });
+        
+        // initial render empty
         resetTerritory();
-        renderCanvas();
+        renderGame();
     })();
 </script>
 </body>
